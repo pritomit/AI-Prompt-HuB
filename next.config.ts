@@ -18,9 +18,6 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   // Configure webpack for raw imports
   webpack: (config) => {
     config.module.rules.push({
@@ -33,6 +30,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Experimental features
   experimental: {
+    cpus: 1,
+    workerThreads: false,
     // Enable server actions
     serverActions: {
       bodySizeLimit: "2mb",
