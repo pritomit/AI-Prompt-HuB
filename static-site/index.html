@@ -38,8 +38,10 @@
         </span>
       </a>
       <nav class="flex items-center gap-4 text-sm">
+        <a href="#discover" class="text-gray-300 hover:text-emerald-400 transition">Discover</a>
+        <a href="#bots" class="text-gray-300 hover:text-emerald-400 transition">Bots</a>
         <a href="#prompts" class="text-gray-300 hover:text-emerald-400 transition">প্রম্পটসমূহ</a>
-        <a href="#about" class="text-gray-300 hover:text-emerald-400 transition">আমার সম্পর্কে</a>
+        <a href="#about" class="text-gray-300 hover:text-emerald-400 transition">About</a>
         <a href="https://github.com/pritomit/AI-Prompt-HuB" target="_blank" class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 transition">
           GitHub
         </a>
@@ -80,6 +82,25 @@
       </div>
       <div id="stats" class="text-xs text-gray-500 pt-1">লোড হচ্ছে...</div>
     </div>
+  </section>
+
+  <!-- Discover Section -->
+  <section id="discover" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-bold text-white">🔥 Discover (জনপ্রিয় ক্যাটাগরি)</h2>
+    </div>
+    <div id="discoverPills" class="flex flex-wrap gap-2"></div>
+  </section>
+
+  <!-- Bots Section -->
+  <section id="bots" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-10">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-xl font-bold text-white">🤖 AI Bots &amp; Assistants</h2>
+        <p class="text-xs text-gray-400">যেকোনো বট-এর সিস্টেম প্রম্পট কপি করুন অথবা সরাসরি ChatGPT / Gemini-তে চালু করুন</p>
+      </div>
+    </div>
+    <div id="botsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
   </section>
 
   <!-- Prompts Grid -->
@@ -244,12 +265,51 @@
       .then(data => {
         allPrompts = Array.isArray(data) ? data : (data.prompts || []);
         const cats = [...new Set(allPrompts.map(p => p.category?.name || "General"))].sort();
+        const discoverPills = document.getElementById("discoverPills");
+        const botsGrid = document.getElementById("botsGrid");
+
         cats.forEach(c => {
           const opt = document.createElement("option");
           opt.value = c;
           opt.textContent = c;
           categorySelect.appendChild(opt);
         });
+
+        discoverPills.innerHTML = ['all', ...cats.slice(0, 14)].map(c => `
+          <button onclick="selectCategory('${escapeHtml(c)}')" class="px-3 py-1.5 rounded-full text-xs bg-gray-900 border border-gray-800 hover:border-emerald-500 text-gray-300 hover:text-emerald-400 transition">
+            ${c === 'all' ? 'সবগুলো' : escapeHtml(c)}
+          </button>
+        `).join("");
+
+        const bots = allPrompts.slice(0, 4);
+        botsGrid.innerHTML = bots.map((b, i) => `
+          <div class="rounded-2xl bg-gradient-to-br from-gray-900 to-gray-900/60 border border-emerald-500/20 p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-xs text-emerald-400 font-semibold mb-1">🤖 AI Bot</div>
+              <h3 class="font-bold text-sm text-white mb-1 line-clamp-1">${escapeHtml(b.title)}</h3>
+              <p class="text-xs text-gray-400 line-clamp-2">${escapeHtml(b.description || b.content || "")}</p>
+            </div>
+            <div class="pt-3 mt-3 border-t border-gray-800/80 flex gap-2">
+              <button onclick="copyBot(${i})" class="flex-1 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white text-xs font-medium transition">
+                কপি Bot
+              </button>
+              <a href="https://chatgpt.com/?q=${encodeURIComponent(b.content || b.title)}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs transition">
+                ChatGPT ↗
+              </a>
+            </div>
+          </div>
+        `).join("");
+
+        window.selectCategory = function(c) {
+          categorySelect.value = c;
+          applyFilter();
+          document.getElementById("prompts").scrollIntoView({ behavior: "smooth" });
+        };
+        window.copyBot = function(i) {
+          const b = bots[i];
+          navigator.clipboard.writeText(b.content || b.description || b.title).then(showToast);
+        };
+
         applyFilter();
       })
       .catch(() => {
