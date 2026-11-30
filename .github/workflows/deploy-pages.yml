@@ -1,0 +1,51 @@
+name: Deploy Static Prompt Hub to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'static-site/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch prompts.json
+        run: |
+          curl -sL "https://prompts.chat/prompts.json?full_content=true" -o static-site/prompts.json || true
+          if [ ! -s static-site/prompts.json ]; then
+            curl -sL "https://ai-prompt-hub-trhi.onrender.com/api/prompts?limit=1000" -o static-site/prompts.json
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './static-site'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
