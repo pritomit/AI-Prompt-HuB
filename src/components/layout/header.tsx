@@ -343,7 +343,7 @@ export function Header({ authProvider = "credentials", allowRegistration = true 
         {!branding.useCloneBranding ? (
           <ContextMenu>
             <ContextMenuTrigger asChild>
-              <Link href="/" className="flex gap-2">
+              <Link href="/about" className="flex gap-2">
                 {branding.logo && (
                   <>
                     <Image
@@ -377,7 +377,7 @@ export function Header({ authProvider = "credentials", allowRegistration = true 
             </ContextMenuContent>
           </ContextMenu>
         ) : (
-          <Link href="/" className="flex gap-2">
+          <Link href="/about" className="flex gap-2">
             {branding.logo && (
               <>
                 <Image

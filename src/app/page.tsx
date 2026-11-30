@@ -13,6 +13,7 @@ import { ExtensionLink } from "@/components/layout/extension-link";
 import { AnimatedText } from "@/components/layout/animated-text";
 import { Typewriter3D } from "@/components/layout/typewriter-3d";
 import { SponsorLink, BecomeSponsorLink } from "@/components/layout/sponsor-link";
+import AboutPage from "./about/page";
 import { BuiltWith } from "@/components/layout/built-with";
 import { WebsiteStructuredData } from "@/components/seo/structured-data";import { buildPageMetadata } from "@/lib/seo";
 
@@ -522,6 +523,11 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* About PritomX Profile Section */}
+      <section id="about" className="border-t border-border/60">
+        <AboutPage />
+      </section>
     </div>
   );
 }
