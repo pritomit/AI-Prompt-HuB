@@ -24,14 +24,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Fetch and merge prompts (Bengali + Community)
+      - name: Fetch and merge prompts from all repos
         run: |
           curl -sL "https://raw.githubusercontent.com/rockbenben/ChatGPT-Shortcut/main/src/data/prompt_bn.json" -o /tmp/prompt_bn.json || echo "[]" > /tmp/prompt_bn.json
           curl -sL "https://prompts.chat/prompts.json?full_content=true" -o /tmp/prompts_chat.json || echo "[]" > /tmp/prompts_chat.json
+          git clone --depth 1 https://github.com/mvanhorn/last30days-skill.git /tmp/last30days || true
+          git clone --depth 1 https://github.com/asgeirtj/system_prompts_leaks.git /tmp/system_prompts_leaks || true
+          git clone --depth 1 https://github.com/elder-plinius/CL4R1T4S.git /tmp/cl4r1t4s || true
+
           python3 - << 'EOF'
-          import json
+          import json, os, glob
 
           merged = []
+
+          # 1. ChatGPT-Shortcut (Bengali)
           try:
               with open("/tmp/prompt_bn.json", "r", encoding="utf-8") as f:
                   bn_data = json.load(f)
@@ -48,11 +54,47 @@ jobs:
                           "description": desc,
                           "content": prompt_body,
                           "category": {"name": cat},
-                          "author": {"username": "ChatGPT-Shortcut (BN)"}
+                          "author": {"username": "ChatGPT-Shortcut (বাংলা)"}
                       })
           except Exception as e:
               print("BN load error:", e)
 
+          # Helper to load .md / .txt prompts from cloned repos
+          def load_repo_files(base_dir, category_name, author_name, max_files=60):
+              count = 0
+              for root, _, files in os.walk(base_dir):
+                  if ".git" in root:
+                      continue
+                  for fn in sorted(files):
+                      if count >= max_files:
+                          return
+                      if not (fn.endswith(".md") or fn.endswith(".txt")):
+                          continue
+                      if fn.lower() in ("readme.md", "license.md", "contributing.md"):
+                          continue
+                      path = os.path.join(root, fn)
+                      try:
+                          with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                              text = f.read().strip()
+                          if len(text) < 40:
+                              continue
+                          rel = os.path.relpath(path, base_dir)
+                          merged.append({
+                              "title": f"{rel} — বাংলা নির্দেশনা: AI সিস্টেম প্রম্পট",
+                              "description": f"{author_name} থেকে সংগৃহীত প্রম্পট/স্কিল",
+                              "content": text[:8000],
+                              "category": {"name": category_name},
+                              "author": {"username": author_name}
+                          })
+                          count += 1
+                      except Exception:
+                          pass
+
+          load_repo_files("/tmp/last30days", "AI Skills (last30days)", "last30days-skill", 30)
+          load_repo_files("/tmp/system_prompts_leaks", "System Prompts", "system_prompts_leaks", 60)
+          load_repo_files("/tmp/cl4r1t4s", "AI System Prompts (CL4R1T4S)", "CL4R1T4S", 60)
+
+          # 2. prompts.chat community prompts
           try:
               with open("/tmp/prompts_chat.json", "r", encoding="utf-8") as f:
                   pc_data = json.load(f)
